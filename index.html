@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Радар связи — Конкурентная разведка госзакупок РК</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --bg2: #1a1d27;
+  --bg3: #252838;
+  --border: #2e3148;
+  --accent: #4f6ef7;
+  --accent2: #7c3aed;
+  --green: #22c55e;
+  --red: #ef4444;
+  --yellow: #f59e0b;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #64748b;
+  --card: #1e2235;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; min-height: 100vh; }
+
+/* UPLOAD SCREEN */
+#upload-screen {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 40px 20px; gap: 32px;
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon { width: 48px; height: 48px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.logo h1 { font-size: 28px; font-weight: 700; }
+.logo span { display: block; font-size: 13px; color: var(--text2); font-weight: 400; }
+.drop-zone {
+  width: 100%; max-width: 520px; border: 2px dashed var(--border);
+  border-radius: 16px; padding: 56px 32px; text-align: center; cursor: pointer;
+  transition: all 0.2s; background: var(--bg2);
+}
+.drop-zone:hover, .drop-zone.drag-over { border-color: var(--accent); background: rgba(79,110,247,0.07); }
+.drop-icon { font-size: 48px; margin-bottom: 16px; }
+.drop-zone h2 { font-size: 18px; margin-bottom: 8px; }
+.drop-zone p { color: var(--text2); font-size: 13px; margin-bottom: 24px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: var(--accent); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.15s; }
+.btn:hover { background: #3d5be0; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text2); }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(79,110,247,0.08); }
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+.upload-hint { font-size: 12px; color: var(--text3); margin-top: 12px; }
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 800px; width: 100%; }
+.feature-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.feature-card h3 { font-size: 14px; margin-bottom: 8px; }
+.feature-card p { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.feature-icon { font-size: 24px; margin-bottom: 12px; }
+#file-input { display: none; }
+#load-progress { display: none; font-size: 13px; color: var(--text2); text-align: center; }
+.progress-bar-wrap { width: 300px; height: 4px; background: var(--border); border-radius: 4px; margin: 12px auto 0; }
+.progress-bar { height: 4px; background: var(--accent); border-radius: 4px; transition: width 0.3s; }
+
+/* MAIN APP */
+#app { display: none; flex-direction: column; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px; background: var(--bg2); border-right: 1px solid var(--border);
+  position: fixed; top: 0; left: 0; height: 100vh; display: flex; flex-direction: column;
+  z-index: 100; overflow-y: auto;
+}
+.sidebar-logo { padding: 20px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.sidebar-logo .logo-icon { width: 32px; height: 32px; font-size: 16px; border-radius: 8px; }
+.sidebar-logo span { font-weight: 700; font-size: 15px; }
+.sidebar-logo small { display: block; font-size: 11px; color: var(--text3); }
+nav { flex: 1; padding: 12px 8px; }
+.nav-section { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); padding: 8px 8px 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+  cursor: pointer; font-size: 13px; color: var(--text2); transition: all 0.15s;
+  margin-bottom: 2px; border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+.nav-item.active { background: rgba(79,110,247,0.15); color: var(--accent); }
+.nav-item .icon { width: 20px; text-align: center; font-size: 15px; }
+.sidebar-footer { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text3); }
+.data-info { margin-top: 4px; }
+
+/* MAIN CONTENT */
+.main-content { margin-left: 220px; flex: 1; padding: 28px; min-height: 100vh; }
+.page { display: none; }
+.page.active { display: block; }
+.page-header { margin-bottom: 24px; }
+.page-header h2 { font-size: 22px; font-weight: 700; }
+.page-header p { color: var(--text2); font-size: 13px; margin-top: 4px; }
+
+/* TOP BAR */
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.topbar-title h2 { font-size: 22px; font-weight: 700; }
+.topbar-title p { color: var(--text2); font-size: 13px; margin-top: 2px; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+/* CARDS / STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.stat-card .label { font-size: 12px; color: var(--text2); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+.stat-card .value { font-size: 28px; font-weight: 700; }
+.stat-card .sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+.stat-card .change { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; padding: 2px 8px; border-radius: 100px; margin-top: 6px; }
+.change.up { background: rgba(34,197,94,0.1); color: var(--green); }
+.change.down { background: rgba(239,68,68,0.1); color: var(--red); }
+
+/* GRID LAYOUTS */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.col-span-2 { grid-column: span 2; }
+
+/* SECTION CARDS */
+.section-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+.section-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.section-card h3 .badge { font-size: 11px; padding: 2px 8px; border-radius: 100px; font-weight: 500; }
+.badge-green { background: rgba(34,197,94,0.1); color: var(--green); }
+.badge-yellow { background: rgba(245,158,11,0.1); color: var(--yellow); }
+.badge-red { background: rgba(239,68,68,0.1); color: var(--red); }
+.badge-blue { background: rgba(79,110,247,0.1); color: var(--accent); }
+
+/* INSIGHT BOX */
+.insight-box { background: rgba(79,110,247,0.07); border: 1px solid rgba(79,110,247,0.2); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+.insight-box h4 { font-size: 13px; color: var(--accent); margin-bottom: 8px; }
+.insight-box p, .insight-box li { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.insight-box ul { padding-left: 16px; }
+
+/* TABLES */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 8px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text3); border-bottom: 1px solid var(--border); white-space: nowrap; }
+td { padding: 9px 12px; border-bottom: 1px solid rgba(46,49,72,0.5); vertical-align: middle; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+tr:last-child td { border-bottom: none; }
+.rank { color: var(--text3); font-size: 12px; }
+.money { font-weight: 600; }
+.tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+.tag-green { background: rgba(34,197,94,0.1); color: var(--green); }
+.tag-red { background: rgba(239,68,68,0.1); color: var(--red); }
+.tag-yellow { background: rgba(245,158,11,0.1); color: var(--yellow); }
+.tag-blue { background: rgba(79,110,247,0.1); color: var(--accent); }
+.tag-purple { background: rgba(124,58,237,0.1); color: #a78bfa; }
+.tag-gray { background: rgba(100,116,139,0.1); color: var(--text3); }
+
+/* CHART CONTAINER */
+.chart-container { position: relative; width: 100%; }
+
+/* BARS (inline) */
+.bar-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.bar-label { width: 180px; font-size: 12px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+.bar-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; }
+.bar-fill { height: 6px; background: var(--accent); border-radius: 3px; transition: width 0.5s; }
+.bar-val { font-size: 12px; color: var(--text2); white-space: nowrap; flex-shrink: 0; min-width: 80px; text-align: right; }
+
+/* PIPELINE CARDS */
+.pipeline-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+.pipeline-col { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.pipeline-col h3 { font-size: 13px; font-weight: 600; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.pipeline-item { background: var(--bg3); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 12px; }
+.pipeline-item .pi-name { font-weight: 500; margin-bottom: 4px; line-height: 1.4; }
+.pipeline-item .pi-meta { color: var(--text2); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.pipeline-item .pi-sum { color: var(--green); font-weight: 600; }
+
+/* FILTERS */
+.filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.filter-select { padding: 7px 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; cursor: pointer; }
+.filter-select:focus { outline: none; border-color: var(--accent); }
+.search-input { padding: 7px 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; min-width: 200px; }
+.search-input:focus { outline: none; border-color: var(--accent); }
+.search-input::placeholder { color: var(--text3); }
+
+/* ALERT */
+.alert { padding: 12px 16px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 10px; }
+.alert-yellow { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); color: var(--yellow); }
+.alert-red { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: var(--red); }
+.alert-blue { background: rgba(79,110,247,0.1); border: 1px solid rgba(79,110,247,0.2); color: var(--accent); }
+
+/* PAGINATION */
+.pagination { display: flex; align-items: center; gap: 8px; padding: 12px 0 0; justify-content: flex-end; }
+.page-btn { padding: 5px 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; color: var(--text2); cursor: pointer; font-size: 12px; }
+.page-btn:hover { border-color: var(--accent); color: var(--accent); }
+.page-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.page-info { font-size: 12px; color: var(--text3); }
+
+/* COPY BUTTON */
+.copy-btn { padding: 5px 12px; background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--text3); cursor: pointer; font-size: 11px; }
+.copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* REGION MAP (table) */
+.region-matrix { width: 100%; }
+
+/* COMPETITOR PROFILE */
+.comp-profile { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.comp-stat { background: var(--bg3); border-radius: 8px; padding: 12px 14px; }
+.comp-stat .cs-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.comp-stat .cs-val { font-size: 18px; font-weight: 700; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* TOAST */
+#toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; font-size: 13px; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+#toast.show { opacity: 1; }
+
+/* LOADING OVERLAY */
+#loading-overlay { position: fixed; inset: 0; background: rgba(15,17,23,0.8); backdrop-filter: blur(4px); z-index: 500; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .main-content { margin-left: 0; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .col-span-2 { grid-column: auto; }
+  .pipeline-grid { grid-template-columns: 1fr; }
+  .comp-profile { grid-template-columns: 1fr 1fr; }
+  .features { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- UPLOAD SCREEN -->
+<div id="upload-screen">
+  <div class="logo">
+    <div class="logo-icon">📡</div>
+    <div>
+      <h1>Радар связи</h1>
+      <span>Конкурентная разведка госзакупок РК · Услуги связи</span>
+    </div>
+  </div>
+
+  <div class="drop-zone" id="drop-zone">
+    <div class="drop-icon">📂</div>
+    <h2>Загрузите выгрузку госзакупок</h2>
+    <p>Формат «Отчёт_1_ГЗ» (XLSX, до 50 000 строк)<br>или любой совместимый CSV/XLSX файл</p>
+    <button class="btn" onclick="document.getElementById('file-input').click()">
+      ⬆️ Выбрать файл
+    </button>
+    <input type="file" id="file-input" accept=".xlsx,.xls,.csv">
+    <p class="upload-hint">Данные обрабатываются локально в браузере — файл не передаётся на сервер</p>
+  </div>
+
+  <div id="load-progress">
+    <div id="load-status">Читаю файл…</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+  </div>
+
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">🏆</div>
+      <h3>Конкурентная разведка</h3>
+      <p>Кто выигрывает тендеры, в каких регионах усиливается, на чём демпингует</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <h3>Pipeline возможностей</h3>
+      <p>Истекающие контракты и открытые тендеры на горизонте 30/60/90 дней</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Аналитика рынка</h3>
+      <p>Объём, динамика, сегментация по 10 категориям услуг связи</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📡</div>
+      <div>
+        <span>Радар связи</span>
+        <small id="sidebar-period">—</small>
+      </div>
+    </div>
+    <nav>
+      <div class="nav-section">Аналитика</div>
+      <button class="nav-item active" onclick="showPage('overview')"><span class="icon">📋</span> Обзор</button>
+      <button class="nav-item" onclick="showPage('market')"><span class="icon">📈</span> Услуги связи</button>
+      <button class="nav-item" onclick="showPage('competitors')"><span class="icon">⚔️</span> Конкуренты</button>
+      <button class="nav-item" onclick="showPage('customers')"><span class="icon">🎯</span> Заказчики</button>
+      <button class="nav-item" onclick="showPage('pipeline')"><span class="icon">🔮</span> Pipeline</button>
+      <button class="nav-item" onclick="showPage('regions')"><span class="icon">🗺️</span> Регионы</button>
+      <div class="nav-section">Итоги</div>
+      <button class="nav-item" onclick="showPage('signals')"><span class="icon">📡</span> Сигналы рынка</button>
+      <button class="nav-item" onclick="showPage('recommendations')"><span class="icon">💡</span> Выводы и рекомендации</button>
+      <div class="nav-section">Данные</div>
+      <button class="nav-item" onclick="showPage('registry')"><span class="icon">📑</span> Реестр лотов</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="data-info" id="sidebar-stats">—</div>
+      <div style="margin-top:8px">
+        <button class="btn btn-outline btn-sm" onclick="resetApp()" style="width:100%">↩ Загрузить другой файл</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- PAGE: OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="topbar">
+        <div class="topbar-title"><h2>📋 Обзор рынка</h2><p id="overview-period"></p></div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" onclick="copySection('overview-summary')">📋 Скопировать сводку</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="overview-stats"></div>
+      <div class="insight-box" id="overview-insights"></div>
+      <div class="grid-2">
+        <div class="section-card">
+          <h3>🏆 ТОП-5 конкурентов <span class="badge badge-blue" id="top5-comp-total"></span></h3>
+          <div id="top5-competitors"></div>
+        </div>
+        <div class="section-card">
+          <h3>🏢 ТОП-5 заказчиков</h3>
+          <div id="top5-customers"></div>
+        </div>
+        <div class="section-card">
+          <h3>🗺️ ТОП-5 регионов</h3>
+          <div id="top5-regions"></div>
+        </div>
+        <div class="section-card">
+          <h3>📦 ТОП-5 категорий услуг</h3>
+          <div id="top5-categories"></div>
+        </div>
+      </div>
+      <div id="overview-summary" style="display:none"></div>
+    </div>
+
+    <!-- PAGE: MARKET -->
+    <div class="page" id="page-market">
+      <div class="topbar">
+        <div class="topbar-title"><h2>📈 Анализ рынка услуг связи</h2><p>Динамика, сегментация, тренды</p></div>
+      </div>
+      <div class="stats-grid" id="market-stats"></div>
+      <div class="grid-2">
+        <div class="section-card col-span-2">
+          <h3>📅 Динамика по месяцам (сумма сделок, млн ₸)</h3>
+          <div class="chart-container" style="height:220px"><canvas id="chart-monthly"></canvas></div>
+        </div>
+        <div class="section-card">
+          <h3>📦 Сегментация по категориям услуг</h3>
+          <div class="chart-container" style="height:220px"><canvas id="chart-categories-pie"></canvas></div>
+        </div>
+        <div class="section-card">
+          <h3>📊 Объём по категориям (млн ₸)</h3>
+          <div id="categories-bars"></div>
+        </div>
+        <div class="section-card col-span-2">
+          <h3>🚀 Быстрорастущие направления <span class="badge badge-yellow">I пол. → II пол. периода</span></h3>
+          <div id="growing-segments"></div>
+          <div class="alert alert-yellow" style="margin-top:12px">⚠️ Сравнение первой и второй половины текущей выгрузки — приближение, а не сравнение с реальным прошлым периодом</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: COMPETITORS -->
+    <div class="page" id="page-competitors">
+      <div class="topbar">
+        <div class="topbar-title"><h2>⚔️ Конкурентная разведка</h2><p>Профили поставщиков, демпинг, новые игроки</p></div>
+      </div>
+      <div class="filter-bar">
+        <select class="filter-select" id="comp-filter-region" onchange="renderCompetitors()"><option value="">Все регионы</option></select>
+        <select class="filter-select" id="comp-filter-cat" onchange="renderCompetitors()"><option value="">Все категории</option></select>
+      </div>
+      <div class="section-card">
+        <h3>🏆 Рейтинг конкурентов</h3>
+        <div class="table-wrap"><table id="comp-table">
+          <thead><tr><th>#</th><th>Победитель</th><th>Лотов выиграно</th><th>Сумма, млн ₸</th><th>Ср. чек, млн ₸</th><th>Регионы</th><th>Топ-категория</th><th>Статус</th></tr></thead>
+          <tbody id="comp-tbody"></tbody>
+        </table></div>
+      </div>
+      <div class="grid-2">
+        <div class="section-card">
+          <h3>🆕 Новые игроки <span class="badge badge-yellow">появились во II полугодии</span></h3>
+          <div id="new-players"></div>
+        </div>
+        <div class="section-card">
+          <h3>📉 Демпинг <span class="badge badge-yellow">только по заполненному полю скидки</span></h3>
+          <div id="dumping-table"></div>
+          <div class="alert alert-yellow" style="margin-top:12px">⚠️ Поле скидки заполняется не для всех способов закупки — список может быть неполным</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: CUSTOMERS -->
+    <div class="page" id="page-customers">
+      <div class="topbar">
+        <div class="topbar-title"><h2>🎯 Охота на клиентов</h2><p>Приоритизированный список заказчиков для продаж</p></div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" onclick="copyTableData('customers-tbody')">📋 Копировать список</button>
+        </div>
+      </div>
+      <div class="alert alert-blue">ℹ️ Потенциал рассчитан по порогам бюджета (Высокий &gt; 50 млн ₸ / Средний &gt; 10 млн ₸). Пороги являются рабочей гипотезой и требуют согласования с отделом продаж.</div>
+      <div class="filter-bar">
+        <select class="filter-select" id="cust-filter-potential" onchange="renderCustomers()">
+          <option value="">Весь потенциал</option>
+          <option value="Высокий">Высокий</option>
+          <option value="Средний">Средний</option>
+          <option value="Низкий">Низкий</option>
+        </select>
+        <select class="filter-select" id="cust-filter-region" onchange="renderCustomers()"><option value="">Все регионы</option></select>
+        <input class="search-input" id="cust-search" placeholder="🔍 Поиск заказчика…" oninput="renderCustomers()">
+      </div>
+      <div class="section-card">
+        <h3>📋 ТОП заказчиков для проработки</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Заказчик</th><th>Регион</th><th>Закупок</th><th>Бюджет, млн ₸</th><th>Потенциал</th><th>Текущий поставщик</th></tr></thead>
+          <tbody id="customers-tbody"></tbody>
+        </table></div>
+        <div class="pagination" id="cust-pagination"></div>
+      </div>
+    </div>
+
+    <!-- PAGE: PIPELINE -->
+    <div class="page" id="page-pipeline">
+      <div class="topbar">
+        <div class="topbar-title"><h2>🔮 Pipeline возможностей</h2><p>Открытые тендеры и истекающие контракты</p></div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" onclick="copyTableData('pipeline-tbody-30')">📋 Копировать 30 дней</button>
+        </div>
+      </div>
+      <div class="stats-grid" id="pipeline-stats"></div>
+      <div class="pipeline-grid" id="pipeline-cols">
+        <div class="pipeline-col">
+          <h3>🔴 До 30 дней <span id="cnt-30"></span></h3>
+          <div id="pipeline-30"></div>
+        </div>
+        <div class="pipeline-col">
+          <h3>🟡 31–60 дней <span id="cnt-60"></span></h3>
+          <div id="pipeline-60"></div>
+        </div>
+        <div class="pipeline-col">
+          <h3>🟢 61–90 дней <span id="cnt-90"></span></h3>
+          <div id="pipeline-90"></div>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3>📋 Список открытых лотов (все горизонты)</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Горизонт</th><th>Заказчик</th><th>Лот</th><th>Регион</th><th>Категория</th><th>Сумма, млн ₸</th><th>Дата завершения</th></tr></thead>
+          <tbody id="pipeline-tbody-30"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- PAGE: REGIONS -->
+    <div class="page" id="page-regions">
+      <div class="topbar">
+        <div class="topbar-title"><h2>🗺️ Территориальный анализ</h2><p>Рынок по регионам РК</p></div>
+      </div>
+      <div class="alert alert-blue">ℹ️ Гео-карта с координатами не входит в v1.0 — требуется справочник КАТО. Данные представлены в виде таблицы.</div>
+      <div class="section-card">
+        <h3>📊 Рейтинг регионов</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Регион</th><th>Закупок</th><th>Объём, млн ₸</th><th>Ср. чек, млн ₸</th><th>Лидер</th><th>Конкуренция</th><th>Разных победителей</th></tr></thead>
+          <tbody id="regions-tbody"></tbody>
+        </table></div>
+      </div>
+      <div class="grid-2">
+        <div class="section-card">
+          <h3>📈 Объём по регионам (млн ₸)</h3>
+          <div class="chart-container" style="height:300px"><canvas id="chart-regions"></canvas></div>
+        </div>
+        <div class="section-card">
+          <h3>🏆 Лидеры по регионам</h3>
+          <div id="region-leaders"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: SIGNALS -->
+    <div class="page" id="page-signals">
+      <div class="topbar">
+        <div class="topbar-title"><h2>📡 Сигналы рынка</h2><p>Растущие категории и смещения спроса</p></div>
+      </div>
+      <div class="alert alert-yellow">⚠️ Сезонность требует ≥ 12 месяцев истории. В текущей выгрузке используется сравнение первой и второй половины периода.</div>
+      <div class="section-card">
+        <h3>🚀 Рост спроса по категориям (I пол. → II пол.)</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Категория</th><th>I полугодие (млн ₸)</th><th>II полугодие (млн ₸)</th><th>Изменение</th><th>Сигнал</th></tr></thead>
+          <tbody id="signals-tbody"></tbody>
+        </table></div>
+      </div>
+      <div class="section-card">
+        <h3>🆕 Новые типы заказчиков</h3>
+        <div id="new-customers-types"></div>
+      </div>
+      <div class="section-card">
+        <h3>📊 Способы закупки</h3>
+        <div id="procurement-methods"></div>
+      </div>
+    </div>
+
+    <!-- PAGE: RECOMMENDATIONS -->
+    <div class="page" id="page-recommendations">
+      <div class="topbar">
+        <div class="topbar-title"><h2>💡 Выводы и рекомендации</h2><p>ТОП-10 возможностей, рисков и крупнейших сделок</p></div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" onclick="copySection('rec-content')">📋 Скопировать отчёт</button>
+        </div>
+      </div>
+      <div id="rec-content">
+        <div class="grid-2">
+          <div class="section-card">
+            <h3>✅ ТОП-10 возможностей</h3>
+            <div id="top-opportunities"></div>
+          </div>
+          <div class="section-card">
+            <h3>⚠️ ТОП-10 рисков</h3>
+            <div id="top-risks"></div>
+          </div>
+        </div>
+        <div class="section-card">
+          <h3>💰 ТОП-20 крупнейших закупок</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>#</th><th>Заказчик</th><th>Лот</th><th>Регион</th><th>Категория</th><th>Сумма, млн ₸</th><th>Победитель</th><th>Статус</th></tr></thead>
+            <tbody id="top20-tbody"></tbody>
+          </table></div>
+        </div>
+        <div class="section-card">
+          <h3>🎯 ТОП-20 тендеров для участия</h3>
+          <div class="table-wrap"><table>
+            <thead><tr><th>#</th><th>Заказчик</th><th>Лот</th><th>Регион</th><th>Категория</th><th>Сумма, млн ₸</th><th>Причина привлекательности</th></tr></thead>
+            <tbody id="top20-tenders-tbody"></tbody>
+          </table></div>
+          <div class="alert alert-yellow" style="margin-top:12px">⚠️ «Причина привлекательности» — эвристика на основе данных, а не оценка намерений заказчика</div>
+        </div>
+        <div class="alert alert-blue" style="margin-top:16px">
+          ℹ️ «План действий на 90 дней» является управленческим решением команды продаж на основе этих данных. Система предоставляет факты и ранжирование, а не готовый план.
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: REGISTRY -->
+    <div class="page" id="page-registry">
+      <div class="topbar">
+        <div class="topbar-title"><h2>📑 Реестр лотов</h2><p>Полная база с поиском и фильтрами</p></div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline btn-sm" onclick="copyTableData('registry-tbody')">📋 Копировать выборку</button>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <input class="search-input" id="reg-search" placeholder="🔍 Поиск по заказчику, лоту, победителю…" oninput="renderRegistry()">
+        <select class="filter-select" id="reg-cat" onchange="renderRegistry()"><option value="">Все категории</option></select>
+        <select class="filter-select" id="reg-region" onchange="renderRegistry()"><option value="">Все регионы</option></select>
+        <select class="filter-select" id="reg-status" onchange="renderRegistry()">
+          <option value="">Все статусы</option>
+          <option value="win">Выиграл</option>
+          <option value="lose">Проиграл</option>
+          <option value="no">Не участвовал</option>
+          <option value="other">Прочее</option>
+        </select>
+        <select class="filter-select" id="reg-sort" onchange="renderRegistry()">
+          <option value="sum_desc">Сумма ↓</option>
+          <option value="sum_asc">Сумма ↑</option>
+          <option value="date_desc">Дата ↓</option>
+          <option value="date_asc">Дата ↑</option>
+        </select>
+      </div>
+      <div class="section-card">
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Дата</th><th>Заказчик</th><th>Лот</th><th>Категория</th><th>Регион</th><th>Сумма плановая, ₸</th><th>Победитель</th><th>Участие</th></tr></thead>
+          <tbody id="registry-tbody"></tbody>
+        </table></div>
+        <div class="pagination" id="reg-pagination"></div>
+        <div class="page-info" id="reg-count" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="loading-overlay"><div class="spinner"></div><div id="loading-text">Обрабатываю данные…</div></div>
+
+<!-- SheetJS -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<script>
+// ============================================================
+//  GLOBALS
+// ============================================================
+let DATA = [];       // parsed lots
+let CHARTS = {};     // chart instances
+
+const CATEGORIES = [
+  { name: 'Интернет',            kw: ['интернет','internet','широкополос','wan','доступ в сеть'] },
+  { name: 'ВОЛС',                kw: ['волс','волокон','оптич','оптоволокон','fibre','fiber'] },
+  { name: 'Каналы передачи данных', kw: ['канал','передач','транспорт','mpls','vpn','sd-wan','sdwan'] },
+  { name: 'IP-телефония',        kw: ['телефон','voip','ip-телефон','атс','call center','колл-центр','sip'] },
+  { name: 'Облачные сервисы',    kw: ['облак','cloud','iaas','saas','paas','виртуальн','хостинг'] },
+  { name: 'Видеонаблюдение',     kw: ['видеонаблюд','видео','cctv','камер','видеозапис'] },
+  { name: 'ЦОД / Дата-центр',   kw: ['цод','дата-центр','data center','colocation','со-размещ'] },
+  { name: 'Кибербезопасность',   kw: ['кибербез','безопасност','антивирус','firewall','межсетевой','ids','ips','siem'] },
+  { name: 'Мобильная связь',     kw: ['мобильн','gsm','lte','4g','5g','сотов'] },
+  { name: 'Прочие услуги связи', kw: [] },
+];
+
+const COLORS = ['#4f6ef7','#22c55e','#f59e0b','#ef4444','#a78bfa','#06b6d4','#f97316','#ec4899','#14b8a6','#64748b'];
+
+// ============================================================
+//  FILE UPLOAD
+// ============================================================
+const dropZone = document.getElementById('drop-zone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag-over'); handleFile(e.dataTransfer.files[0]); });
+document.getElementById('file-input').addEventListener('change', e => handleFile(e.target.files[0]));
+
+function handleFile(file) {
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['xlsx','xls','csv'].includes(ext)) { alert('Поддерживаются форматы: XLSX, XLS, CSV'); return; }
+
+  const prog = document.getElementById('load-progress');
+  const bar = document.getElementById('prog-bar');
+  const status = document.getElementById('load-status');
+  prog.style.display = 'block';
+  status.textContent = 'Читаю файл…';
+  bar.style.width = '10%';
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    bar.style.width = '40%';
+    status.textContent = 'Разбираю структуру…';
+    setTimeout(() => {
+      try {
+        let rows;
+        if (ext === 'csv') {
+          rows = parseCSV(e.target.result);
+        } else {
+          if (typeof XLSX === 'undefined') { alert('Библиотека XLSX не загружена. Проверьте подключение к интернету.'); return; }
+          const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+        }
+        bar.style.width = '70%';
+        status.textContent = 'Нормализую данные…';
+        setTimeout(() => {
+          DATA = normalizeLots(rows);
+          bar.style.width = '100%';
+          status.textContent = `Готово! Загружено ${DATA.length.toLocaleString('ru')} лотов`;
+          setTimeout(() => {
+            initApp();
+          }, 400);
+        }, 50);
+      } catch(err) {
+        console.error(err);
+        alert('Ошибка чтения файла: ' + err.message);
+        prog.style.display = 'none';
+      }
+    }, 50);
+  };
+  if (ext === 'csv') reader.readAsText(file, 'UTF-8');
+  else reader.readAsArrayBuffer(file);
+}
+
+function parseCSV(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  if (!lines.length) return [];
+  const headers = lines[0].split(/[,;]/).map(h => h.trim().replace(/^"|"$/g,''));
+  return lines.slice(1).map(line => {
+    const vals = line.split(/[,;]/).map(v => v.trim().replace(/^"|"$/g,''));
+    const obj = {};
+    headers.forEach((h,i) => obj[h] = vals[i] || '');
+    return obj;
+  });
+}
+
+// ============================================================
+//  DATA NORMALIZATION
+// ============================================================
+function normalizeLots(rows) {
+  if (!rows.length) return [];
+  const sample = rows[0];
+  const keys = Object.keys(sample);
+
+  // Detect format by key presence
+  const isFullFormat = keys.some(k => /выиграл лотов|победитель бин|сумма заказчика/i.test(k));
+
+  // Map field names
+  const F = {
+    num:      findKey(keys, /номер лота|номер объявления|номер закупки/i),
+    date:     findKey(keys, /дата публикации/i),
+    dateEnd:  findKey(keys, /дата завершения|дата окончания|дата публикации итогов|срок действия договора/i),
+    customer: findKey(keys, /заказчик/i, /бин/i),
+    custBin:  findKey(keys, /бин заказчика/i),
+    region:   findKey(keys, /область поставки|регион/i),
+    lotName:  findKey(keys, /наименование лота|предмет закупки|наименование ктру/i),
+    desc:     findKey(keys, /описание|дополнительное описание/i),
+    planSum:  findKey(keys, /сумма заказчика|плановая сумма/i),
+    factSum:  findKey(keys, /сумма победителя|итоговая сумма|фактическая сумма/i),
+    winner:   findKey(keys, /победитель/i, /бин/i),
+    winBin:   findKey(keys, /победитель бин|бин победителя/i),
+    status:   findKey(keys, /статус лота|статус/i),
+    flagWin:  findKey(keys, /выиграл лотов/i),
+    flagLose: findKey(keys, /проиграл лотов/i),
+    flagNone: findKey(keys, /не принимал участие/i),
+    discount: findKey(keys, /сумма скидки|скидка/i),
+    method:   findKey(keys, /способ закупки|метод/i),
+    macro:    findKey(keys, /макрорегион/i),
+    second:   findKey(keys, /второй победитель/i),
+  };
+
+  return rows.map((r, idx) => {
+    const lotName = str(r, F.lotName);
+    const desc    = str(r, F.desc);
+    const text    = (lotName + ' ' + desc).toLowerCase();
+
+    // Category classification
+    let category = 'Прочие услуги связи';
+    for (const cat of CATEGORIES.slice(0, -1)) {
+      if (cat.kw.some(kw => text.includes(kw))) { category = cat.name; break; }
+    }
+
+    // Participation flag
+    const flagW = str(r, F.flagWin);
+    const flagL = str(r, F.flagLose);
+    const flagN = str(r, F.flagNone);
+    let participation = 'unknown';
+    if (isFullFormat) {
+      if (isTruthy(flagW)) participation = 'win';
+      else if (isTruthy(flagL)) participation = 'lose';
+      else if (isTruthy(flagN)) participation = 'no';
+      else participation = 'other';
+    } else {
+      const st = str(r, F.status).toLowerCase();
+      if (st.includes('завершен') || st.includes('выигр')) participation = 'win';
+      else participation = 'other';
+    }
+
+    const planSum = toNum(r, F.planSum);
+    const factSum = toNum(r, F.factSum);
+    const discountRaw = toNum(r, F.discount);
+    // Handle stored as fraction (0.15 = 15%)
+    const discount = discountRaw > 1 ? discountRaw : (discountRaw > 0 ? discountRaw * 100 : 0);
+
+    const dateVal = r[F.date] instanceof Date ? r[F.date] : parseDate(str(r, F.date));
+    const dateEndVal = r[F.dateEnd] instanceof Date ? r[F.dateEnd] : parseDate(str(r, F.dateEnd));
+
+    return {
+      id: idx,
+      num:      str(r, F.num),
+      date:     dateVal,
+      dateEnd:  dateEndVal,
+      customer: str(r, F.customer),
+      custBin:  str(r, F.custBin),
+      region:   str(r, F.region) || str(r, F.macro) || 'Не указан',
+      lotName,
+      desc,
+      planSum,
+      factSum,
+      winner:   str(r, F.winner),
+      winBin:   str(r, F.winBin),
+      status:   str(r, F.status),
+      participation,
+      category,
+      discount,
+      method:   str(r, F.method),
+      isFullFormat,
+    };
+  }).filter(l => l.customer || l.lotName);
+}
+
+function findKey(keys, pattern, exclude) {
+  return keys.find(k => pattern.test(k) && (!exclude || !exclude.test(k))) || '';
+}
+function str(row, key) { return key ? String(row[key] || '').trim() : ''; }
+function toNum(row, key) {
+  if (!key) return 0;
+  const v = row[key];
+  if (typeof v === 'number') return v;
+  return parseFloat(String(v).replace(/\s/g,'').replace(',','.')) || 0;
+}
+function isTruthy(v) {
+  if (!v) return false;
+  const s = String(v).trim().toLowerCase();
+  return s === '1' || s === 'да' || s === 'true' || s === 'yes' || (parseFloat(s) > 0);
+}
+function parseDate(s) {
+  if (!s) return null;
+  // Try DD.MM.YYYY
+  const m = s.match(/(\d{2})\.(\d{2})\.(\d{4})/);
+  if (m) return new Date(+m[3], +m[2]-1, +m[1]);
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+
+// ============================================================
+//  APP INIT
+// ============================================================
+function initApp() {
+  document.getElementById('upload-screen').style.display = 'none';
+  const app = document.getElementById('app');
+  app.style.display = 'flex';
+
+  // Sidebar info
+  const dates = DATA.map(l => l.date).filter(Boolean).sort((a,b)=>a-b);
+  const minDate = dates[0], maxDate = dates[dates.length-1];
+  const fmtDate = d => d ? d.toLocaleDateString('ru-RU', {month:'short', year:'numeric'}) : '?';
+  document.getElementById('sidebar-period').textContent = `${fmtDate(minDate)} — ${fmtDate(maxDate)}`;
+  document.getElementById('sidebar-stats').textContent = `${DATA.length.toLocaleString('ru')} лотов`;
+  document.getElementById('overview-period').textContent = `Данные: ${fmtDate(minDate)} — ${fmtDate(maxDate)}`;
+
+  // Fill filter dropdowns
+  const regions = [...new Set(DATA.map(l => l.region))].filter(Boolean).sort();
+  const cats = CATEGORIES.map(c => c.name);
+
+  fillSelect('comp-filter-region', regions);
+  fillSelect('comp-filter-cat', cats);
+  fillSelect('cust-filter-region', regions);
+  fillSelect('reg-region', regions);
+  fillSelect('reg-cat', cats);
+
+  showOverlay(true);
+  setTimeout(() => {
+    try { renderAll(); } catch(e) { console.error(e); }
+    showOverlay(false);
+  }, 50);
+}
+
+function fillSelect(id, items) {
+  const sel = document.getElementById(id);
+  if (!sel) return;
+  const cur = sel.value;
+  while (sel.options.length > 1) sel.remove(1);
+  items.forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+  sel.value = cur;
+}
+
+function renderAll() {
+  renderOverview();
+  renderMarket();
+  renderCompetitors();
+  renderCustomers();
+  renderPipeline();
+  renderRegions();
+  renderSignals();
+  renderRecommendations();
+  renderRegistry();
+}
+
+// ============================================================
+//  NAV
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id)?.classList.add('active');
+  document.querySelector(`[onclick="showPage('${id}')"]`)?.classList.add('active');
+}
+
+// ============================================================
+//  OVERVIEW
+// ============================================================
+function renderOverview() {
+  const total = DATA.length;
+  const totalSum = sum(DATA, 'planSum');
+  const avgCheck = total ? totalSum / total : 0;
+
+  // Winners — use factSum or planSum
+  const byWinner = groupBy(DATA.filter(l => l.winner), 'winner');
+  const topComps = Object.entries(byWinner).sort((a,b) => sumArr(b[1],'planSum') - sumArr(a[1],'planSum')).slice(0,5);
+  const topCustObj = groupBy(DATA, 'customer');
+  const topCusts = Object.entries(topCustObj).sort((a,b) => b[1].length - a[1].length).slice(0,5);
+  const topRegObj = groupBy(DATA, 'region');
+  const topRegs = Object.entries(topRegObj).sort((a,b) => sumArr(b[1],'planSum') - sumArr(a[1],'planSum')).slice(0,5);
+  const topCatObj = groupBy(DATA, 'category');
+  const topCats = Object.entries(topCatObj).sort((a,b) => sumArr(b[1],'planSum') - sumArr(a[1],'planSum')).slice(0,5);
+
+  // Stats
+  const uniqueCustomers = new Set(DATA.map(l=>l.customer)).size;
+  const uniqueWinners = new Set(DATA.filter(l=>l.winner).map(l=>l.winner)).size;
+
+  document.getElementById('overview-stats').innerHTML = [
+    statCard('Объём рынка', fmtMln(totalSum) + ' млн ₸', `${total.toLocaleString('ru')} лотов`),
+    statCard('Ср. чек', fmtMln(avgCheck) + ' млн ₸', 'на 1 лот'),
+    statCard('Заказчики', uniqueCustomers.toLocaleString('ru'), 'уникальных организаций'),
+    statCard('Поставщики', uniqueWinners.toLocaleString('ru'), 'уникальных победителей'),
+    statCard('Регионов', new Set(DATA.map(l=>l.region)).size, 'областей покрытия'),
+  ].join('');
+
+  // Insights
+  const topComp = topComps[0];
+  const topCust = topCusts[0];
+  const topCat  = topCats[0];
+  const topReg  = topRegs[0];
+  const catShare = topCat ? (sumArr(topCatObj[topCat[0]],'planSum') / totalSum * 100).toFixed(1) : 0;
+
+  document.getElementById('overview-insights').innerHTML = `
+    <h4>🤖 Автовыводы на основе данных</h4>
+    <ul>
+      <li>Лидер рынка: <b>${topComp?.[0] || '—'}</b> — ${topComp ? fmtMln(sumArr(topComp[1],'planSum')) + ' млн ₸' : ''} (${topComp ? topComp[1].length + ' лотов' : ''})</li>
+      <li>Самый активный заказчик: <b>${topCust?.[0] || '—'}</b> — ${topCust?.[1].length || 0} закупок</li>
+      <li>Крупнейший регион: <b>${topReg?.[0] || '—'}</b> — ${topReg ? fmtMln(sumArr(topReg[1],'planSum')) + ' млн ₸' : ''}</li>
+      <li>Доминирующая категория: <b>${topCat?.[0] || '—'}</b> — ${catShare}% объёма рынка</li>
+      <li>На рынке работают <b>${uniqueWinners}</b> поставщиков при <b>${uniqueCustomers}</b> заказчиках</li>
+    </ul>`;
+
+  // Top-5 bars
+  const maxSumComp = topComps[0] ? sumArr(topComps[0][1],'planSum') : 1;
+  document.getElementById('top5-competitors').innerHTML = topComps.map(([name, lots], i) => {
+    const s = sumArr(lots,'planSum');
+    return barRow(name, s / maxSumComp * 100, fmtMln(s) + ' млн ₸', i+1);
+  }).join('');
+  document.getElementById('top5-comp-total').textContent = uniqueWinners + ' всего';
+
+  const maxCust = topCusts[0] ? topCusts[0][1].length : 1;
+  document.getElementById('top5-customers').innerHTML = topCusts.map(([name, lots], i) =>
+    barRow(name, lots.length / maxCust * 100, lots.length + ' закупок', i+1)).join('');
+
+  const maxReg = topRegs[0] ? sumArr(topRegs[0][1],'planSum') : 1;
+  document.getElementById('top5-regions').innerHTML = topRegs.map(([name, lots], i) =>
+    barRow(name, sumArr(lots,'planSum') / maxReg * 100, fmtMln(sumArr(lots,'planSum')) + ' млн ₸', i+1)).join('');
+
+  const maxCat = topCats[0] ? sumArr(topCats[0][1],'planSum') : 1;
+  document.getElementById('top5-categories').innerHTML = topCats.map(([name, lots], i) =>
+    barRow(name, sumArr(lots,'planSum') / maxCat * 100, fmtMln(sumArr(lots,'planSum')) + ' млн ₸', i+1)).join('');
+}
+
+// ============================================================
+//  MARKET
+// ============================================================
+function renderMarket() {
+  const totalSum = sum(DATA, 'planSum');
+  const totalLots = DATA.length;
+  const months = groupByFn(DATA.filter(l => l.date), l => {
+    const d = l.date; return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  });
+  const sortedMonths = Object.keys(months).sort();
+
+  document.getElementById('market-stats').innerHTML = [
+    statCard('Объём рынка', fmtMln(totalSum) + ' млн ₸', totalLots + ' лотов'),
+    statCard('Активных месяцев', sortedMonths.length, 'в выгрузке'),
+    statCard('Пик месяц', bestMonth(months), 'по объёму'),
+    statCard('Категорий', CATEGORIES.length - 1, 'сегментов'),
+  ].join('');
+
+  // Monthly chart
+  if (sortedMonths.length) {
+    const labels = sortedMonths.map(m => { const [y,mo]=m.split('-'); return `${mo}.${y.slice(2)}`; });
+    const vals = sortedMonths.map(m => +(sumArr(months[m],'planSum')/1e6).toFixed(2));
+    renderChart('chart-monthly', 'bar', labels, [{ label: 'Объём, млн ₸', data: vals, backgroundColor: '#4f6ef7', borderRadius: 4 }]);
+  }
+
+  // Categories
+  const catObj = groupBy(DATA, 'category');
+  const catData = CATEGORIES.map(c => ({
+    name: c.name,
+    lots: (catObj[c.name] || []).length,
+    sum: sumArr(catObj[c.name] || [], 'planSum'),
+  })).filter(c => c.lots > 0).sort((a,b) => b.sum - a.sum);
+
+  renderChart('chart-categories-pie', 'doughnut',
+    catData.map(c=>c.name),
+    [{ data: catData.map(c => +(c.sum/1e6).toFixed(2)), backgroundColor: COLORS, borderWidth: 0, hoverOffset: 6 }]
+  );
+
+  const maxCatSum = catData[0]?.sum || 1;
+  document.getElementById('categories-bars').innerHTML = catData.map(c =>
+    barRow(c.name, c.sum/maxCatSum*100, fmtMln(c.sum)+' млн ₸')).join('');
+
+  // Growing segments: compare first half vs second half of period
+  const sortedDates = DATA.filter(l=>l.date).map(l=>l.date).sort((a,b)=>a-b);
+  if (sortedDates.length > 1) {
+    const midDate = new Date((sortedDates[0].getTime() + sortedDates[sortedDates.length-1].getTime()) / 2);
+    const half1 = DATA.filter(l => l.date && l.date <= midDate);
+    const half2 = DATA.filter(l => l.date && l.date > midDate);
+    const h1Cat = groupBy(half1, 'category');
+    const h2Cat = groupBy(half2, 'category');
+
+    const growing = catData.map(c => {
+      const s1 = sumArr(h1Cat[c.name]||[], 'planSum');
+      const s2 = sumArr(h2Cat[c.name]||[], 'planSum');
+      const change = s1 > 0 ? (s2-s1)/s1*100 : (s2 > 0 ? 100 : 0);
+      return { name: c.name, s1, s2, change };
+    }).sort((a,b) => b.change - a.change);
+
+    document.getElementById('growing-segments').innerHTML = `
+      <div class="table-wrap"><table>
+        <thead><tr><th>Категория</th><th>I пол., млн ₸</th><th>II пол., млн ₸</th><th>Изменение</th></tr></thead>
+        <tbody>${growing.map(g => `<tr>
+          <td>${g.name}</td>
+          <td>${fmtMln(g.s1)}</td>
+          <td>${fmtMln(g.s2)}</td>
+          <td><span class="tag ${g.change>=0?'tag-green':'tag-red'}">${g.change>=0?'+':''}${g.change.toFixed(1)}%</span></td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+  }
+}
+
+function bestMonth(monthsObj) {
+  let best = '', bestV = 0;
+  for (const [m, lots] of Object.entries(monthsObj)) {
+    const s = sumArr(lots,'planSum');
+    if (s > bestV) { bestV = s; best = m; }
+  }
+  if (!best) return '—';
+  const [y,mo] = best.split('-');
+  const mnames = ['','янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  return `${mnames[+mo]} ${y}`;
+}
+
+// ============================================================
+//  COMPETITORS
+// ============================================================
+function renderCompetitors() {
+  const region = document.getElementById('comp-filter-region')?.value || '';
+  const cat = document.getElementById('comp-filter-cat')?.value || '';
+  let lots = DATA.filter(l => l.winner);
+  if (region) lots = lots.filter(l => l.region === region);
+  if (cat) lots = lots.filter(l => l.category === cat);
+
+  const byWinner = groupBy(lots, 'winner');
+  const sorted = Object.entries(byWinner).sort((a,b) => sumArr(b[1],'planSum') - sumArr(a[1],'planSum'));
+
+  // Get all dates to split periods
+  const sortedDates = DATA.filter(l=>l.date).map(l=>l.date).sort((a,b)=>a-b);
+  const midDate = sortedDates.length > 1 ? new Date((sortedDates[0].getTime() + sortedDates[sortedDates.length-1].getTime()) / 2) : null;
+
+  const tbody = document.getElementById('comp-tbody');
+  tbody.innerHTML = sorted.slice(0, 50).map(([name, wlots], i) => {
+    const totalS = sumArr(wlots,'planSum');
+    const avgS = totalS / wlots.length;
+    const regions = [...new Set(wlots.map(l=>l.region))].slice(0,3).join(', ');
+    const catObj = groupBy(wlots,'category');
+    const topCat = Object.entries(catObj).sort((a,b)=>b[1].length-a[1].length)[0];
+
+    let statusTag = '<span class="tag tag-blue">Игрок</span>';
+    if (midDate) {
+      const inH1 = DATA.some(l=>l.winner===name && l.date && l.date <= midDate);
+      const inH2 = DATA.some(l=>l.winner===name && l.date && l.date > midDate);
+      if (!inH1 && inH2) statusTag = '<span class="tag tag-yellow">Новый</span>';
+      else if (inH1 && !inH2) statusTag = '<span class="tag tag-red">Не активен</span>';
+      else statusTag = '<span class="tag tag-green">Активен</span>';
+    }
+
+    return `<tr>
+      <td class="rank">${i+1}</td>
+      <td><b>${esc(name)}</b></td>
+      <td>${wlots.length}</td>
+      <td class="money">${fmtMln(totalS)}</td>
+      <td>${fmtMln(avgS)}</td>
+      <td style="font-size:12px;color:var(--text2)">${esc(regions)}</td>
+      <td>${topCat ? '<span class="tag tag-blue">'+esc(topCat[0])+'</span>' : ''}</td>
+      <td>${statusTag}</td>
+    </tr>`;
+  }).join('');
+
+  // New players
+  if (midDate) {
+    const newPlayers = sorted.filter(([name]) => {
+      const inH1 = DATA.some(l=>l.winner===name && l.date && l.date <= midDate);
+      const inH2 = DATA.some(l=>l.winner===name && l.date && l.date > midDate);
+      return !inH1 && inH2;
+    });
+    document.getElementById('new-players').innerHTML = newPlayers.length
+      ? `<div class="table-wrap"><table>
+          <thead><tr><th>Победитель</th><th>Лотов</th><th>Сумма, млн ₸</th></tr></thead>
+          <tbody>${newPlayers.slice(0,15).map(([n,ls])=>`<tr><td>${esc(n)}</td><td>${ls.length}</td><td>${fmtMln(sumArr(ls,'planSum'))}</td></tr>`).join('')}</tbody>
+        </table></div>`
+      : '<p style="color:var(--text3);font-size:13px">Нет данных (требуется история нескольких периодов)</p>';
+  }
+
+  // Dumping
+  const withDiscount = DATA.filter(l => l.discount > 0).sort((a,b)=>b.discount-a.discount);
+  document.getElementById('dumping-table').innerHTML = withDiscount.length
+    ? `<div class="table-wrap"><table>
+        <thead><tr><th>Победитель</th><th>Скидка</th><th>Сумма лота, млн ₸</th></tr></thead>
+        <tbody>${withDiscount.slice(0,15).map(l=>`<tr>
+          <td>${esc(l.winner||'—')}</td>
+          <td><span class="tag tag-red">-${l.discount.toFixed(1)}%</span></td>
+          <td>${fmtMln(l.planSum)}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>`
+    : '<p style="color:var(--text3);font-size:13px">Поле скидки не заполнено в данных</p>';
+}
+
+// ============================================================
+//  CUSTOMERS
+// ============================================================
+let custPage = 1;
+const custPerPage = 30;
+
+function renderCustomers() {
+  const potential = document.getElementById('cust-filter-potential')?.value || '';
+  const region = document.getElementById('cust-filter-region')?.value || '';
+  const search = (document.getElementById('cust-search')?.value || '').toLowerCase();
+
+  const custObj = groupBy(DATA, 'customer');
+  let custs = Object.entries(custObj).map(([name, lots]) => {
+    const totalBudget = sumArr(lots,'planSum');
+    const reg = lots.find(l=>l.region)?.region || '—';
+    let pot = 'Низкий';
+    if (totalBudget >= 50e6) pot = 'Высокий';
+    else if (totalBudget >= 10e6) pot = 'Средний';
+    const winners = [...new Set(lots.filter(l=>l.winner).map(l=>l.winner))];
+    const mainWinner = winners.length === 1 ? winners[0] : (winners.length > 1 ? winners[0]+' +ещё' : '—');
+    return { name, lots: lots.length, budget: totalBudget, region: reg, potential: pot, mainWinner };
+  });
+
+  if (potential) custs = custs.filter(c => c.potential === potential);
+  if (region) custs = custs.filter(c => c.region === region);
+  if (search) custs = custs.filter(c => c.name.toLowerCase().includes(search));
+
+  custs.sort((a,b) => b.budget - a.budget);
+
+  const total = custs.length;
+  const pages = Math.ceil(total / custPerPage);
+  if (custPage > pages) custPage = 1;
+  const slice = custs.slice((custPage-1)*custPerPage, custPage*custPerPage);
+
+  document.getElementById('customers-tbody').innerHTML = slice.map((c, i) => `<tr>
+    <td class="rank">${(custPage-1)*custPerPage+i+1}</td>
+    <td><b>${esc(c.name)}</b></td>
+    <td>${esc(c.region)}</td>
+    <td>${c.lots}</td>
+    <td class="money">${fmtMln(c.budget)}</td>
+    <td><span class="tag ${potTag(c.potential)}">${c.potential}</span></td>
+    <td style="font-size:12px;color:var(--text2)">${esc(c.mainWinner)}</td>
+  </tr>`).join('');
+
+  renderPagination('cust-pagination', pages, custPage, p => { custPage = p; renderCustomers(); });
+}
+
+function potTag(p) {
+  if (p==='Высокий') return 'tag-green';
+  if (p==='Средний') return 'tag-yellow';
+  return 'tag-gray';
+}
+
+// ============================================================
+//  PIPELINE
+// ============================================================
+function renderPipeline() {
+  const now = new Date();
+  const d30 = new Date(now); d30.setDate(d30.getDate()+30);
+  const d60 = new Date(now); d60.setDate(d60.getDate()+60);
+  const d90 = new Date(now); d90.setDate(d90.getDate()+90);
+
+  // Open lots = have dateEnd in future, no winner yet
+  const openLots = DATA.filter(l => l.dateEnd && l.dateEnd > now);
+
+  const b30 = openLots.filter(l => l.dateEnd <= d30);
+  const b60 = openLots.filter(l => l.dateEnd > d30 && l.dateEnd <= d60);
+  const b90 = openLots.filter(l => l.dateEnd > d60 && l.dateEnd <= d90);
+
+  document.getElementById('cnt-30').textContent = `(${b30.length})`;
+  document.getElementById('cnt-60').textContent = `(${b60.length})`;
+  document.getElementById('cnt-90').textContent = `(${b90.length})`;
+
+  const totalPipe = sumArr(openLots.filter(l=>l.dateEnd<=d90), 'planSum');
+  document.getElementById('pipeline-stats').innerHTML = [
+    statCard('Открытых лотов до 90 дн.', openLots.filter(l=>l.dateEnd<=d90).length, 'требуют внимания'),
+    statCard('Потенциал до 30 дн.', fmtMln(sumArr(b30,'planSum')) + ' млн ₸', b30.length + ' лотов'),
+    statCard('Потенциал до 60 дн.', fmtMln(sumArr(b60,'planSum')) + ' млн ₸', b60.length + ' лотов'),
+    statCard('Потенциал до 90 дн.', fmtMln(sumArr(b90,'planSum')) + ' млн ₸', b90.length + ' лотов'),
+  ].join('');
+
+  const renderCol = (lots) => lots.slice(0,10).map(l => `
+    <div class="pipeline-item">
+      <div class="pi-name">${esc(l.customer)}</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:3px">${esc(l.lotName.slice(0,80))}${l.lotName.length>80?'…':''}</div>
+      <div class="pi-meta">
+        <span>${esc(l.region)}</span>
+        <span class="tag tag-blue" style="font-size:10px">${l.category}</span>
+        <span class="pi-sum">${fmtMln(l.planSum)} млн ₸</span>
+        <span style="color:var(--text3)">${fmtDateShort(l.dateEnd)}</span>
+      </div>
+    </div>`).join('') + (lots.length > 10 ? `<p style="font-size:12px;color:var(--text3);padding:8px 0">…ещё ${lots.length-10} лотов</p>` : '');
+
+  document.getElementById('pipeline-30').innerHTML = b30.length ? renderCol(b30) : emptyMsg('Нет открытых лотов');
+  document.getElementById('pipeline-60').innerHTML = b60.length ? renderCol(b60) : emptyMsg('Нет открытых лотов');
+  document.getElementById('pipeline-90').innerHTML = b90.length ? renderCol(b90) : emptyMsg('Нет открытых лотов');
+
+  // Full table
+  const all90 = [...b30,...b60,...b90].sort((a,b)=>a.dateEnd-b.dateEnd);
+  document.getElementById('pipeline-tbody-30').innerHTML = all90.slice(0,50).map((l,i) => {
+    const days = Math.ceil((l.dateEnd - now) / 864e5);
+    const hz = days <= 30 ? '<span class="tag tag-red">30 дн.</span>' : days <= 60 ? '<span class="tag tag-yellow">60 дн.</span>' : '<span class="tag tag-green">90 дн.</span>';
+    return `<tr>
+      <td>${hz}</td>
+      <td>${esc(l.customer)}</td>
+      <td style="max-width:200px;font-size:12px">${esc(l.lotName.slice(0,80))}</td>
+      <td>${esc(l.region)}</td>
+      <td><span class="tag tag-blue">${l.category}</span></td>
+      <td class="money">${fmtMln(l.planSum)}</td>
+      <td>${fmtDateShort(l.dateEnd)} (${days} дн.)</td>
+    </tr>`;
+  }).join('');
+
+  if (!all90.length) {
+    document.getElementById('pipeline-tbody-30').innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:24px">Нет открытых лотов с датой завершения в ближайшие 90 дней. Проверьте, заполнено ли поле даты завершения в выгрузке.</td></tr>`;
+  }
+}
+
+// ============================================================
+//  REGIONS
+// ============================================================
+function renderRegions() {
+  const regObj = groupBy(DATA, 'region');
+  const regs = Object.entries(regObj).map(([name, lots]) => {
+    const totalS = sumArr(lots,'planSum');
+    const avgS = lots.length ? totalS/lots.length : 0;
+    const wObj = groupBy(lots.filter(l=>l.winner),'winner');
+    const leader = Object.entries(wObj).sort((a,b)=>b[1].length-a[1].length)[0];
+    const uniqueW = Object.keys(wObj).length;
+    const topShare = leader ? leader[1].length / lots.length * 100 : 0;
+    let competition = 'Монополия';
+    if (uniqueW >= 5 && topShare < 50) competition = 'Высокая';
+    else if (uniqueW >= 3) competition = 'Средняя';
+    else if (uniqueW >= 2) competition = 'Низкая';
+    return { name, lots: lots.length, sum: totalS, avg: avgS, leader: leader?.[0]||'—', uniqueW, topShare, competition };
+  }).sort((a,b) => b.sum - a.sum);
+
+  document.getElementById('regions-tbody').innerHTML = regs.map((r,i) => `<tr>
+    <td class="rank">${i+1}</td>
+    <td><b>${esc(r.name)}</b></td>
+    <td>${r.lots}</td>
+    <td class="money">${fmtMln(r.sum)}</td>
+    <td>${fmtMln(r.avg)}</td>
+    <td style="font-size:12px">${esc(r.leader)}</td>
+    <td><span class="tag ${compTag(r.competition)}">${r.competition}</span></td>
+    <td>${r.uniqueW}</td>
+  </tr>`).join('');
+
+  // Chart
+  const top15 = regs.slice(0,15);
+  renderChart('chart-regions', 'bar',
+    top15.map(r => r.name.replace(/\s+область/i,'').replace(/\s+/g,' ')),
+    [{ label: 'Объём, млн ₸', data: top15.map(r => +(r.sum/1e6).toFixed(2)), backgroundColor: COLORS[0], borderRadius: 4 }],
+    { indexAxis: 'y' }
+  );
+
+  document.getElementById('region-leaders').innerHTML = regs.slice(0,10).map(r => `
+    <div class="bar-row">
+      <span class="bar-label" title="${r.name}">${r.name}</span>
+      <span style="font-size:12px;color:var(--text2);flex:1">${esc(r.leader)}</span>
+      <span class="tag ${compTag(r.competition)}">${r.competition}</span>
+    </div>`).join('');
+}
+
+function compTag(c) {
+  if (c==='Высокая') return 'tag-green';
+  if (c==='Средняя') return 'tag-yellow';
+  if (c==='Низкая') return 'tag-red';
+  return 'tag-purple';
+}
+
+// ============================================================
+//  SIGNALS
+// ============================================================
+function renderSignals() {
+  const sortedDates = DATA.filter(l=>l.date).map(l=>l.date).sort((a,b)=>a-b);
+  const midDate = sortedDates.length > 1
+    ? new Date((sortedDates[0].getTime() + sortedDates[sortedDates.length-1].getTime()) / 2)
+    : null;
+
+  if (midDate) {
+    const h1 = DATA.filter(l=>l.date && l.date<=midDate);
+    const h2 = DATA.filter(l=>l.date && l.date>midDate);
+    const h1Cat = groupBy(h1,'category');
+    const h2Cat = groupBy(h2,'category');
+
+    const rows = CATEGORIES.map(c => {
+      const s1 = sumArr(h1Cat[c.name]||[],'planSum');
+      const s2 = sumArr(h2Cat[c.name]||[],'planSum');
+      const change = s1 > 0 ? (s2-s1)/s1*100 : (s2>0?100:0);
+      return { name:c.name, s1, s2, change };
+    }).filter(r=>r.s1>0||r.s2>0).sort((a,b)=>b.change-a.change);
+
+    document.getElementById('signals-tbody').innerHTML = rows.map(r => {
+      const signal = r.change > 30 ? '🚀 Сильный рост' : r.change > 5 ? '📈 Рост' : r.change < -30 ? '📉 Падение' : r.change < -5 ? '⬇️ Снижение' : '➡️ Стабильно';
+      return `<tr>
+        <td><b>${r.name}</b></td>
+        <td>${fmtMln(r.s1)}</td>
+        <td>${fmtMln(r.s2)}</td>
+        <td><span class="tag ${r.change>=0?'tag-green':'tag-red'}">${r.change>=0?'+':''}${r.change.toFixed(1)}%</span></td>
+        <td>${signal}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // Procurement methods
+  const methObj = groupBy(DATA.filter(l=>l.method),'method');
+  const methArr = Object.entries(methObj).sort((a,b)=>b[1].length-a[1].length);
+  document.getElementById('procurement-methods').innerHTML = methArr.length
+    ? methArr.map(([m,ls]) => barRow(m, ls.length/DATA.length*100, ls.length + ' лотов (' + (ls.length/DATA.length*100).toFixed(1)+'%)')).join('')
+    : emptyMsg('Поле "Способ закупки" не найдено в выгрузке');
+
+  // New customer types
+  document.getElementById('new-customers-types').innerHTML = `<p style="font-size:13px;color:var(--text2)">Категории заказчиков в источнике не классифицированы (~⅔ записей). Для анализа типов нужно дополнительное справочное поле.</p>`;
+}
+
+// ============================================================
+//  RECOMMENDATIONS
+// ============================================================
+function renderRecommendations() {
+  // Top-20 biggest lots
+  const top20 = DATA.filter(l=>l.planSum>0).sort((a,b)=>b.planSum-a.planSum).slice(0,20);
+  document.getElementById('top20-tbody').innerHTML = top20.map((l,i) => `<tr>
+    <td class="rank">${i+1}</td>
+    <td style="max-width:150px;font-size:12px">${esc(l.customer)}</td>
+    <td style="max-width:200px;font-size:12px">${esc(l.lotName.slice(0,60))}…</td>
+    <td>${esc(l.region)}</td>
+    <td><span class="tag tag-blue">${l.category}</span></td>
+    <td class="money">${fmtMln(l.planSum)}</td>
+    <td style="font-size:12px">${esc(l.winner||'—')}</td>
+    <td><span class="tag ${partTag(l.participation)}">${partLabel(l.participation)}</span></td>
+  </tr>`).join('');
+
+  // Top-20 tenders for participation (open lots with high budget)
+  const tendersForPart = DATA.filter(l => !l.winner && l.planSum > 0).sort((a,b)=>b.planSum-a.planSum).slice(0,20);
+  document.getElementById('top20-tenders-tbody').innerHTML = tendersForPart.map((l,i) => {
+    const reasons = [];
+    if (l.planSum >= 50e6) reasons.push('Крупный бюджет');
+    if (['Облачные сервисы','Кибербезопасность','Видеонаблюдение'].includes(l.category)) reasons.push('Растущая категория');
+    if (!l.winner) reasons.push('Нет действующего поставщика');
+    return `<tr>
+      <td class="rank">${i+1}</td>
+      <td style="font-size:12px">${esc(l.customer)}</td>
+      <td style="max-width:200px;font-size:12px">${esc(l.lotName.slice(0,60))}…</td>
+      <td>${esc(l.region)}</td>
+      <td><span class="tag tag-blue">${l.category}</span></td>
+      <td class="money">${fmtMln(l.planSum)}</td>
+      <td style="font-size:12px;color:var(--text2)">${reasons.join(' · ')}</td>
+    </tr>`;
+  }).join('');
+
+  // Opportunities
+  const custObj = groupBy(DATA, 'customer');
+  const highPot = Object.entries(custObj)
+    .filter(([,ls]) => sumArr(ls,'planSum') >= 50e6)
+    .sort((a,b) => sumArr(b[1],'planSum') - sumArr(a[1],'planSum'))
+    .slice(0,5);
+
+  const opportunities = [
+    ...highPot.map(([n,ls]) => `Заказчик <b>${esc(n)}</b> — бюджет ${fmtMln(sumArr(ls,'planSum'))} млн ₸ (${ls.length} закупок)`),
+  ];
+
+  const growing = ['Облачные сервисы','Кибербезопасность','Видеонаблюдение'].filter(c => {
+    const catLots = DATA.filter(l=>l.category===c);
+    return catLots.length > 0;
+  });
+  if (growing.length) opportunities.push(`Растущие категории: ${growing.join(', ')}`);
+
+  const openHighVal = DATA.filter(l => !l.winner && l.planSum >= 20e6).length;
+  if (openHighVal > 0) opportunities.push(`${openHighVal} открытых лотов на сумму ≥ 20 млн ₸ без победителя`);
+
+  document.getElementById('top-opportunities').innerHTML = `<ol style="padding-left:16px;line-height:2">${
+    opportunities.slice(0,10).map(o=>`<li style="font-size:13px;color:var(--text2)">${o}</li>`).join('')
+  }</ol>`;
+
+  // Risks
+  const byWinner = groupBy(DATA.filter(l=>l.winner),'winner');
+  const topComp = Object.entries(byWinner).sort((a,b)=>b[1].length-a[1].length)[0];
+  const risks = [
+    topComp ? `Лидер рынка <b>${esc(topComp[0])}</b> занимает ${topComp[1].length} лотов из ${DATA.length} (${(topComp[1].length/DATA.length*100).toFixed(1)}%)` : null,
+    'Поле скидки заполнено лишь частично — демпинг конкурентов может быть недооценён',
+    'Самрук-Қазына не подключена — квазигоссектор не виден в текущей аналитике',
+    'Нет истории выгрузок — динамика «период к периоду» основана на приближении',
+    DATA.filter(l=>!l.winner && l.planSum>=50e6).length > 0
+      ? `${DATA.filter(l=>!l.winner && l.planSum>=50e6).length} крупных лотов (≥ 50 млн ₸) ещё без победителя — риск упустить`
+      : null,
+  ].filter(Boolean);
+
+  document.getElementById('top-risks').innerHTML = `<ol style="padding-left:16px;line-height:2">${
+    risks.slice(0,10).map(r=>`<li style="font-size:13px;color:var(--text2)">${r}</li>`).join('')
+  }</ol>`;
+}
+
+// ============================================================
+//  REGISTRY
+// ============================================================
+let regPage = 1;
+const regPerPage = 50;
+
+function renderRegistry() {
+  const search = (document.getElementById('reg-search')?.value || '').toLowerCase();
+  const cat = document.getElementById('reg-cat')?.value || '';
+  const region = document.getElementById('reg-region')?.value || '';
+  const status = document.getElementById('reg-status')?.value || '';
+  const sortMode = document.getElementById('reg-sort')?.value || 'sum_desc';
+
+  let rows = DATA;
+  if (search) rows = rows.filter(l =>
+    l.customer.toLowerCase().includes(search) ||
+    l.lotName.toLowerCase().includes(search) ||
+    l.winner.toLowerCase().includes(search));
+  if (cat) rows = rows.filter(l => l.category === cat);
+  if (region) rows = rows.filter(l => l.region === region);
+  if (status) rows = rows.filter(l => l.participation === status);
+
+  rows = [...rows].sort((a,b) => {
+    if (sortMode==='sum_desc') return b.planSum-a.planSum;
+    if (sortMode==='sum_asc') return a.planSum-b.planSum;
+    if (sortMode==='date_desc') return (b.date||0)-(a.date||0);
+    return (a.date||0)-(b.date||0);
+  });
+
+  const total = rows.length;
+  const pages = Math.ceil(total / regPerPage);
+  if (regPage > pages) regPage = 1;
+  const slice = rows.slice((regPage-1)*regPerPage, regPage*regPerPage);
+
+  document.getElementById('registry-tbody').innerHTML = slice.map((l,i) => `<tr>
+    <td class="rank">${(regPage-1)*regPerPage+i+1}</td>
+    <td style="font-size:12px;color:var(--text2);white-space:nowrap">${fmtDateShort(l.date)}</td>
+    <td style="max-width:180px;font-size:12px">${esc(l.customer)}</td>
+    <td style="max-width:220px;font-size:12px">${esc(l.lotName.slice(0,80))}${l.lotName.length>80?'…':''}</td>
+    <td><span class="tag tag-blue" style="font-size:11px">${l.category}</span></td>
+    <td style="font-size:12px">${esc(l.region)}</td>
+    <td class="money">${l.planSum ? fmtMln(l.planSum)+' млн' : '—'}</td>
+    <td style="max-width:150px;font-size:12px;color:var(--text2)">${esc(l.winner||'—')}</td>
+    <td><span class="tag ${partTag(l.participation)}">${partLabel(l.participation)}</span></td>
+  </tr>`).join('');
+
+  document.getElementById('reg-count').textContent = `Найдено: ${total.toLocaleString('ru')} лотов`;
+  renderPagination('reg-pagination', pages, regPage, p => { regPage = p; renderRegistry(); });
+}
+
+function partTag(p) {
+  if (p==='win') return 'tag-green';
+  if (p==='lose') return 'tag-red';
+  if (p==='no') return 'tag-gray';
+  return 'tag-yellow';
+}
+function partLabel(p) {
+  if (p==='win') return 'Победа';
+  if (p==='lose') return 'Проигрыш';
+  if (p==='no') return 'Не участв.';
+  return 'Прочее';
+}
+
+// ============================================================
+//  CHART HELPER
+// ============================================================
+function renderChart(id, type, labels, datasets, extra) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return;
+  if (typeof Chart === 'undefined') { canvas.parentElement.innerHTML = '<p style="color:var(--text3);font-size:12px;padding:20px">Графики недоступны (нет соединения с CDN)</p>'; return; }
+  if (CHARTS[id]) { try { CHARTS[id].destroy(); } catch(e){} }
+  const config = {
+    type, data: { labels, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#94a3b8', font: { size: 12 } } },
+      },
+      scales: type === 'doughnut' ? {} : {
+        x: { ticks: { color: '#64748b', font:{size:11} }, grid: { color: 'rgba(46,49,72,0.5)' } },
+        y: { ticks: { color: '#64748b', font:{size:11} }, grid: { color: 'rgba(46,49,72,0.5)' } },
+        ...(extra?.indexAxis === 'y' ? {} : {}),
+      },
+      ...extra,
+    }
+  };
+  CHARTS[id] = new Chart(canvas, config);
+}
+
+// ============================================================
+//  PAGINATION
+// ============================================================
+function renderPagination(containerId, pages, current, callback) {
+  const el = document.getElementById(containerId);
+  if (!el || pages <= 1) { if(el) el.innerHTML=''; return; }
+  const maxShow = 7;
+  let btns = [];
+  if (pages <= maxShow) {
+    for (let i=1;i<=pages;i++) btns.push(i);
+  } else {
+    btns = [1];
+    if (current > 3) btns.push('…');
+    for (let i=Math.max(2,current-1); i<=Math.min(pages-1,current+1); i++) btns.push(i);
+    if (current < pages-2) btns.push('…');
+    btns.push(pages);
+  }
+  el.innerHTML = btns.map(b => b === '…'
+    ? `<span class="page-info">…</span>`
+    : `<button class="page-btn ${b===current?'active':''}" onclick="(${callback.toString()})(${b})">${b}</button>`
+  ).join('');
+}
+
+// ============================================================
+//  UTILITIES
+// ============================================================
+function groupBy(arr, key) {
+  const r = {};
+  for (const item of arr) { const k = item[key]||''; if (!r[k]) r[k]=[]; r[k].push(item); }
+  return r;
+}
+function groupByFn(arr, fn) {
+  const r = {};
+  for (const item of arr) { const k = fn(item); if (!r[k]) r[k]=[]; r[k].push(item); }
+  return r;
+}
+function sum(arr, key) { return arr.reduce((s,i) => s + (i[key]||0), 0); }
+function sumArr(arr, key) { return (arr||[]).reduce((s,i) => s + (i[key]||0), 0); }
+function fmtMln(v) { return v >= 1e6 ? (v/1e6).toFixed(1) : v > 0 ? (v/1e6).toFixed(3) : '0'; }
+function fmtDateShort(d) { return d ? d.toLocaleDateString('ru-RU', {day:'2-digit',month:'2-digit',year:'2-digit'}) : '—'; }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function emptyMsg(t) { return `<p style="color:var(--text3);font-size:13px;padding:8px 0">${t}</p>`; }
+
+function statCard(label, value, sub) {
+  return `<div class="stat-card"><div class="label">${label}</div><div class="value">${value}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>`;
+}
+function barRow(label, pct, val, rank) {
+  return `<div class="bar-row">
+    ${rank ? `<span style="width:18px;text-align:right;font-size:12px;color:var(--text3);flex-shrink:0">${rank}</span>` : ''}
+    <span class="bar-label" title="${esc(label)}">${esc(label)}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${Math.min(pct,100)}%"></div></div>
+    <span class="bar-val">${val}</span>
+  </div>`;
+}
+
+function showOverlay(show) {
+  document.getElementById('loading-overlay').style.display = show ? 'flex' : 'none';
+}
+
+function resetApp() {
+  DATA = [];
+  Object.values(CHARTS).forEach(c => { try { c.destroy(); } catch(e){} });
+  CHARTS = {};
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('upload-screen').style.display = 'flex';
+  document.getElementById('load-progress').style.display = 'none';
+  document.getElementById('file-input').value = '';
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function copySection(id) {
+  const el = document.getElementById(id);
+  const text = el ? el.innerText : '';
+  navigator.clipboard?.writeText(text).then(() => toast('Скопировано!')).catch(() => toast('Ошибка копирования'));
+}
+
+function copyTableData(tbodyId) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  const rows = [...tbody.querySelectorAll('tr')].map(tr =>
+    [...tr.querySelectorAll('td')].map(td => td.innerText).join('\t')
+  ).join('\n');
+  navigator.clipboard?.writeText(rows).then(() => toast('Данные скопированы!')).catch(() => toast('Ошибка'));
+}
+</script>
+</body>
+</html>
